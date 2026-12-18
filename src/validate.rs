@@ -61,8 +61,25 @@ pub fn parse_date_options(input: &str, existing: usize) -> Result<Vec<NaiveDate>
     Ok(out)
 }
 
+/// 文字数(バイトではなく文字)で切り詰め、超えたら末尾に「…」を付ける。
+pub fn truncate_chars(s: &str, max: usize) -> String {
+    if s.chars().count() <= max {
+        s.to_string()
+    } else {
+        let mut t: String = s.chars().take(max.saturating_sub(1)).collect();
+        t.push('…');
+        t
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn truncate_works() {
+        assert_eq!(super::truncate_chars("あいうえお", 3), "あい…");
+        assert_eq!(super::truncate_chars("あい", 3), "あい");
+    }
+
     use super::*;
 
     #[test]

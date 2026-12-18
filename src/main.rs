@@ -82,7 +82,7 @@ async fn main() -> anyhow::Result<()> {
                 // コマンドは対象サーバーにのみ登録する(グローバル登録しない)
                 poise::builtins::register_in_guild(ctx, &framework.options().commands, guild_id).await?;
                 tracing::info!("起動しました");
-                Ok(Data { config: data_config, db: pool })
+                Ok(Data { config: data_config, db: pool, pinned_lock: tokio::sync::Mutex::new(()) })
             })
         })
         .build();

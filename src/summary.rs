@@ -1,4 +1,5 @@
 //! 現状まとめの集計ロジック(DB・Discordに依存しない純粋なデータ構造)。
+use chrono::{Datelike, NaiveDate, Weekday};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -93,8 +94,78 @@ pub fn build_matrix(
     (rows, tallies)
 }
 
+fn weekday_ja(w: Weekday) -> &'static str {
+    match w {
+        Weekday::Mon => "月",
+        Weekday::Tue => "火",
+        Weekday::Wed => "水",
+        Weekday::Thu => "木",
+        Weekday::Fri => "金",
+        Weekday::Sat => "土",
+        Weekday::Sun => "日",
+    }
+}
+
+/// "2027-03-10" → "3/10(水)"。解釈できなければそのまま返す。
+pub fn fmt_date(s: &str) -> String {
+    match NaiveDate::parse_from_str(s, "%Y-%m-%d") {
+        Ok(d) => format!("{}/{}({})", d.month(), d.day(), weekday_ja(d.weekday())),
+        Err(_) => s.to_string(),
+    }
+}
+
+impl Snapshot {
+    pub fn undecided_text(&self) -> String {
+        if self.undecided.is_empty() {
+            "なし".to_string()
+        } else {
+            self.undecided.iter().map(|u| format!("・{u}")).collect::<Vec<_>>().join("\n")
+        }
+    }
+
+    /// 画像生成に失敗したときの代替表示(表示名のみ。IDは載せない)。
+    pub fn as_text(&self) -> String {
+        let mut s = String::new();
+        s.push_str("**参加者×候補日**\n");
+        if self.dates.is_empty() {
+            s.push_str("(候補日はまだありません)\n");
+        } else {
+            s.push_str(&format!(
+                "日付: {}\n",
+                self.dates.iter().map(|d| fmt_date(d)).collect::<Vec<_>>().join(" / ")
+            ));
+            for r in &self.rows {
+                let cells: String = r.cells.iter().map(|a| a.symbol()).collect::<Vec<_>>().join(" ");
+                s.push_str(&format!("{}: {}\n", r.display_name, cells));
+            }
+            s.push_str(&format!(
+                "集計(○/△): {}\n",
+                self.tallies.iter().map(|t| format!("{}/{}", t.yes, t.maybe)).collect::<Vec<_>>().join(" ")
+            ));
+        }
+        s.push_str(&format!("\n**候補地({}件)**\n", self.places.len()));
+        for p in &self.places {
+            s.push_str(&format!("・{}({})\n", p.name, p.created_by_name));
+        }
+        s.push_str("\n**決定事項**\n");
+        if self.decided.is_empty() {
+            s.push_str("なし\n");
+        }
+        for (k, v) in &self.decided {
+            s.push_str(&format!("・{k}: {v}\n"));
+        }
+        s
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn fmt_date_ja() {
+        assert_eq!(super::fmt_date("2027-03-10"), "3/10(水)");
+        assert_eq!(super::fmt_date("bad"), "bad");
+    }
+
     use super::*;
 
     #[test]

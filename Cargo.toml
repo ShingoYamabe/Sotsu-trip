@@ -6,7 +6,7 @@ description = "卒業旅行調整Bot(Discord、スラッシュコマンド+現�
 
 [dependencies]
 poise = "0.6"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros", "chrono"] }
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"

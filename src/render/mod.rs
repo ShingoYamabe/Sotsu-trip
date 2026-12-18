@@ -120,6 +120,13 @@ pub fn render_status_png(s: &Snapshot, font_dir: &Path) -> Result<Vec<u8>> {
     Ok(pixmap.encode_png()?)
 }
 
+/// spawn_blockingで包んだ版。コマンドや固定メッセージ更新からはこちらを使う。
+pub async fn render_status_png_async(s: &Snapshot, font_dir: &Path) -> Result<Vec<u8>> {
+    let s = s.clone();
+    let dir = font_dir.to_path_buf();
+    tokio::task::spawn_blocking(move || render_status_png(&s, &dir)).await?
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
