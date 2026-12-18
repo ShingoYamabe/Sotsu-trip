@@ -1,0 +1,15 @@
+# Linux(systemd)用。/etc/systemd/system/ に置いて `systemctl enable --now graduation-trip-bot`
+[Unit]
+Description=Graduation trip Discord bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/graduation-trip-bot
+EnvironmentFile=/opt/graduation-trip-bot/.env
+ExecStart=/opt/graduation-trip-bot/graduation-trip-bot
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

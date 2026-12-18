@@ -1,0 +1,24 @@
+[package]
+name = "graduation-trip-bot"
+version = "0.1.0"
+edition = "2021"
+description = "卒業旅行調整Bot(Discord、スラッシュコマンド+現状画像)"
+
+[dependencies]
+poise = "0.6"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros", "chrono"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+dotenvy = "0.15"
+anyhow = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+# 画像生成(仮置き: SVG → PNG)
+resvg = "0.45"
+
+[profile.release]
+lto = "thin"
+strip = true

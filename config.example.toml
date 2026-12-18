@@ -1,0 +1,12 @@
+# コピーして config.toml にする(.gitignore 済み)
+guild_id = 0                 # 対象サーバーID。これと一致しない実行は拒否する
+admin_ids = [0]              # 管理者のDiscord ID一覧(仮置き)
+notify_channel_id = 0        # 通知・固定メッセージ用チャンネルID
+
+database_path = "data/bot.db"
+font_dir = "assets/fonts"    # Noto Sans JP などを置く
+
+[backup]
+# クラウド同期フォルダへ1日1回出力。旅行終了後に削除する
+dir = "C:/Users/you/OneDrive/trip-backup"
+interval_hours = 24
